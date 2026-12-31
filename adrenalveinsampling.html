@@ -126,7 +126,19 @@
         <h3 class="text-lg font-medium text-gray-800 mb-1 border-b pb-1.5">Adrenal Vein Sampling Anatomy &amp; Index Guide</h3>
         <p class="text-xs text-gray-500 mb-4">Catheter cannulation sites and diagnostic interpretation criteria (Selectivity, Lateralization, and Contralateral Suppression Indices).</p>
         <div class="flex justify-center">
-            <img src="avs-anatomy.jpg" alt="Adrenal Vein Sampling Anatomy and Index Guide showing Selectivity Index, Lateralization Index, and Contralateral Suppression Index" class="w-full max-w-4xl h-auto rounded-lg border border-slate-200">
+            <div id="avsImageWrap" class="relative w-full max-w-4xl">
+                <img src="avs-anatomy.jpg" alt="Adrenal Vein Sampling Anatomy and Index Guide showing Selectivity Index, Lateralization Index, and Contralateral Suppression Index" class="w-full h-auto block rounded-lg border border-slate-200">
+
+                <!-- Patient's RIGHT adrenal (viewer's LEFT in standard anatomical view) -->
+                <div id="hlRight"
+                     class="hidden absolute pointer-events-none rounded-full border-4 border-red-600 bg-red-500/35 shadow-[0_0_24px_rgba(220,38,38,0.85)] -translate-x-1/2 -translate-y-1/2 transition-opacity animate-pulse"
+                     style="left: 38%; top: 30%; width: 7%; height: 9%;"></div>
+
+                <!-- Patient's LEFT adrenal (viewer's RIGHT in standard anatomical view) -->
+                <div id="hlLeft"
+                     class="hidden absolute pointer-events-none rounded-full border-4 border-red-600 bg-red-500/35 shadow-[0_0_24px_rgba(220,38,38,0.85)] -translate-x-1/2 -translate-y-1/2 transition-opacity animate-pulse"
+                     style="left: 62%; top: 28%; width: 7%; height: 9%;"></div>
+            </div>
         </div>
     </div>
 
@@ -190,6 +202,14 @@ function parseVal(id) {
     return { raw: raw, value: parseFloat(m[2]), op: m[1] || '' };
 }
 function ok(v) { return v !== null && !isNaN(v.value); }
+
+function updateAnatomyHighlight(sides) {
+    var r = document.getElementById('hlRight');
+    var l = document.getElementById('hlLeft');
+    if (!r || !l) return;
+    r.classList.toggle('hidden', sides.indexOf('R') === -1);
+    l.classList.toggle('hidden', sides.indexOf('L') === -1);
+}
 
 /* ---------- input grid ---------- */
 function getSamples() {
@@ -378,6 +398,7 @@ function interpret() {
         noteBox.innerHTML = '';
         pairBox.innerHTML = '';
         lastPlainText = '';
+        updateAnatomyHighlight([]);
         return;
     }
 
@@ -467,14 +488,17 @@ function interpret() {
             lines.push('LI ' + f2(p.li) + ' (\u2265' + fmt(liHi) + '): lateralizes to the ' + domName + ' adrenal.');
             conclusion = 'Conclusion: ' + cap(domName) + '-sided unilateral aldosterone excess.';
             result = { color: 'blue', title: 'Lateralizes ' + domName.toUpperCase(), sub: 'LI ' + f2(p.li) + ', CSI ' + f2(p.csi) };
+            updateAnatomyHighlight([p.dom.side]);
         } else if (p.cat === 'indeterminate') {
             lines.push('LI ' + f2(p.li) + ' (between ' + fmt(liLo) + ' and ' + fmt(liHi) + '): indeterminate; aldo/cort ratio is higher on the ' + domName + '.');
             conclusion = 'Conclusion: Indeterminate for unilateral versus bilateral disease; interpret with contralateral suppression, CT findings, and clinical context.';
             result = { color: 'amber', title: 'Indeterminate', sub: 'LI ' + f2(p.li) + ', CSI ' + f2(p.csi) };
+            updateAnatomyHighlight([]);
         } else {
             lines.push('LI ' + f2(p.li) + ' (<' + fmt(liLo) + '): does not lateralize.');
             conclusion = 'Conclusion: No lateralization; suggests bilateral aldosterone hypersecretion.';
             result = { color: 'slate', title: 'Does not lateralize', sub: 'LI ' + f2(p.li) + ', CSI ' + f2(p.csi) };
+            updateAnatomyHighlight(['R', 'L']);
         }
         if (csiLine) lines.push(csiLine);
 
@@ -499,9 +523,11 @@ function interpret() {
         }
         conclusion = 'Conclusion: Lateralization not determined (unilaterally selective study).';
         result = { color: 'red', title: 'Lateralization not determined', sub: 'Only ' + sideName(only.side) + ' side selective' };
+        updateAnatomyHighlight([]);
     } else {
         conclusion = 'Conclusion: Non-diagnostic study; no adrenal vein sample met the cannulation criterion.';
         result = { color: 'red', title: 'Non-diagnostic', sub: 'No selective sample' };
+        updateAnatomyHighlight([]);
     }
 
     if (censored) lines.push('Note: one or more aldosterone/cortisol values were entered with "<" or ">"; indices using them are approximate.');
