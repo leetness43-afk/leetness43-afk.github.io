@@ -93,7 +93,6 @@
         <p class="text-xs text-gray-500 mt-2">Leave unused samples blank. Up to 5 right and 5 left AV samples supported. Values such as &lt;55 are accepted. Aldosterone and cortisol units must be the same across all samples.</p>
 
         <div class="mt-4 flex flex-wrap gap-3">
-            <button onclick="loadExample()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold py-2 px-4 rounded-md border border-slate-300">Load example</button>
             <button onclick="clearAll()" class="bg-white hover:bg-gray-50 text-gray-700 text-sm font-semibold py-2 px-4 rounded-md border border-gray-300">Clear</button>
         </div>
     </div>
@@ -163,13 +162,6 @@ var ANALYTES = [
 ];
 var EPI_ABS = 364;     // AV epinephrine threshold, pg/mL
 var EPI_RATIO = 27.4;  // AV/IVC epinephrine ratio threshold
-var EXAMPLE = {
-    aldo_R1: '151',  cort_R1: '150',  epi_R1: '1259',
-    aldo_R2: '98.6', cort_R2: '45.4', epi_R2: '186',
-    aldo_L1: '7110', cort_L1: '337',  epi_L1: '3588',
-    aldo_L2: '6500', cort_L2: '309',  epi_L2: '2804',
-    aldo_IVC: '72.4', cort_IVC: '21.3', epi_IVC: '<55'
-};
 var DASH = '\u2014';
 var lastPlainText = '';
 
@@ -312,15 +304,6 @@ function setAllInputs(values) {
             if (el) el.value = values && values[id] ? values[id] : '';
         });
     });
-}
-function loadExample() {
-    rightCount = DEFAULT_COUNT;
-    leftCount = DEFAULT_COUNT;
-    buildInputs();
-    document.querySelector('input[name="protocol"][value="stim"]').checked = true;
-    document.getElementById('siCutoff').value = 5;
-    setAllInputs(EXAMPLE);
-    interpret();
 }
 function clearAll() {
     setAllInputs(null);
